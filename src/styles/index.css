@@ -224,8 +224,8 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  transform: translate(-4px, -4px);
   pointer-events: none;
+  will-change: transform;
 }
 
 .viewport-annotation-dot {

@@ -151,7 +151,7 @@ export class PulsarScene {
       lightCylinderRadiusM: rotation.lightCylinderRadiusM,
       fieldLineDensity: visualOptions.fieldLineDensity,
       showMagneticField: visualOptions.showMagneticField,
-      showLightCylinder: visualOptions.showLightCylinder,
+      showMagneticAxis: visualOptions.showMagneticAxis,
     });
 
     this.beamRenderer.update(dtRealS, {
@@ -182,11 +182,13 @@ export class PulsarScene {
       phiObsRad: params.observerPhiObsRad,
       observerDirection3D,
       pulseIntensity: pulsar.intensityAtPhase(phiRad),
+      lightCylinderRadiusM: rotation.lightCylinderRadiusM,
       showRotationAxis: visualOptions.showRotationAxis,
       showMagneticAxis: visualOptions.showMagneticAxis,
       showObserver: visualOptions.showObserver,
       showCoordinateAxes: visualOptions.showCoordinateAxes,
       showDistanceRings: visualOptions.showDistanceRings,
+      showLightCylinder: visualOptions.showLightCylinder,
     });
 
     if (visualOptions.cameraPreset !== this.lastPreset) {

@@ -79,24 +79,25 @@ def main() -> None:
             results["initial_state"] = {
                 "fps": s0.get("fps"),
                 "periodS": s0.get("params", {}).get("periodS"),
-                "phase": s0.get("phase"),
+                "phiRad": s0.get("phiRad"),
                 "intensity": s0.get("intensity"),
             }
 
             # Verify rotation actually advances over 1s
-            phi0 = s0.get("phase", 0)
+            phi0 = s0.get("phiRad", 0)
             time.sleep(1.0)
             s1 = page.evaluate("() => window.__PULSAR_API__.getState()")
-            phi1 = s1.get("phase", 0)
+            phi1 = s1.get("phiRad", 0)
             results["rotation_advances"] = (phi1 != phi0)
             results["measured_fps"] = s1.get("fps")
 
-            # 2. Load Crab Pulsar + Relativity view
+            # 2. Load Crab Pulsar + Relativity view (with Flamm's paraboloid & RK4 geodesics)
             page.evaluate(
                 """() => {
                     const api = window.__PULSAR_API__;
                     api.loadPreset('crab');
                     api.setRelativity(true);
+                    api.setVisualOptions({ showSpacetimeGrid: true, showPhotonGeodesics: true });
                     api.setActiveTab('relativity');
                     api.setCameraPreset('relativity', 0);
                 }"""
@@ -109,6 +110,7 @@ def main() -> None:
                 """() => {
                     const api = window.__PULSAR_API__;
                     api.loadPreset('vela');
+                    api.setVisualOptions({ showSpacetimeGrid: false, showPhotonGeodesics: false });
                     api.setWavelengthMode('xray');
                     api.setHudMode('clean');
                     api.setCameraPreset('surface', 0);
@@ -122,7 +124,7 @@ def main() -> None:
                 """() => {
                     const api = window.__PULSAR_API__;
                     api.setHudMode('full');
-                    api.loadPreset('psr-j1748-2446ad');
+                    api.loadPreset('j1748-2446ad');
                     api.setWavelengthMode('radio');
                     api.setActiveTab('pulse');
                     api.setCameraPreset('magnetosphere', 0);

@@ -1,0 +1,138 @@
+{
+  "resolution": "2560x1440",
+  "fps": 60,
+  "scenes": [
+    {
+      "exists": true,
+      "size_mb": 92.66,
+      "duration_s": 24.13,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "01_intro_neutron_star",
+      "expected_s": 24.13
+    },
+    {
+      "exists": true,
+      "size_mb": 94.9,
+      "duration_s": 24.63,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "02_surface_closeup",
+      "expected_s": 24.63
+    },
+    {
+      "exists": true,
+      "size_mb": 115.54,
+      "duration_s": 31.02,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "03_rotation_demo",
+      "expected_s": 31.02
+    },
+    {
+      "exists": true,
+      "size_mb": 65.51,
+      "duration_s": 26.68,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "04_magnetic_field",
+      "expected_s": 26.68
+    },
+    {
+      "exists": true,
+      "size_mb": 59.13,
+      "duration_s": 24.03,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "05_axis_misalignment",
+      "expected_s": 24.03
+    },
+    {
+      "exists": true,
+      "size_mb": 64.49,
+      "duration_s": 26.28,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "06_sweeping_beams",
+      "expected_s": 26.28
+    },
+    {
+      "exists": true,
+      "size_mb": 106.27,
+      "duration_s": 24.68,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "07_observer_pulses",
+      "expected_s": 24.68
+    },
+    {
+      "exists": true,
+      "size_mb": 71.23,
+      "duration_s": 29.1,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "08_live_waveform",
+      "expected_s": 29.1
+    },
+    {
+      "exists": true,
+      "size_mb": 67.5,
+      "duration_s": 27.57,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "09_parameter_manipulation",
+      "expected_s": 27.57
+    },
+    {
+      "exists": true,
+      "size_mb": 77.88,
+      "duration_s": 31.88,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "10_relativity_visualization",
+      "expected_s": 31.88
+    },
+    {
+      "exists": true,
+      "size_mb": 75.3,
+      "duration_s": 30.78,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "11_scientific_dashboard",
+      "expected_s": 30.78
+    },
+    {
+      "exists": true,
+      "size_mb": 63.48,
+      "duration_s": 25.83,
+      "resolution": "2560x1440",
+      "fps": "60",
+      "has_audio": false,
+      "has_subtitle_stream": false,
+      "id": "12_final_overview",
+      "expected_s": 25.83
+    }
+  ]
+}

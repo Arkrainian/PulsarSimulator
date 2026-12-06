@@ -1,8 +1,10 @@
 import * as THREE from "three";
+import { SCENE_RADIUS_REFERENCE_M } from "./types";
 
 const STARFIELD_COUNT = 3500;
 const STARFIELD_RADIUS = 200;
 const OBSERVER_DISTANCE_SCENE_UNITS = 7.2;
+const MAX_DISPLAY_LIGHT_CYLINDER_UNITS = 12;
 
 function buildArcPoints(a: THREE.Vector3, b: THREE.Vector3, radius: number, segments = 48): THREE.Vector3[] {
   const unitA = a.clone().normalize();
@@ -53,11 +55,13 @@ export interface ReferenceGuidesParams {
   phiObsRad: number;
   observerDirection3D: THREE.Vector3;
   pulseIntensity: number;
+  lightCylinderRadiusM: number;
   showRotationAxis: boolean;
   showMagneticAxis: boolean;
   showObserver: boolean;
   showCoordinateAxes: boolean;
   showDistanceRings: boolean;
+  showLightCylinder: boolean;
 }
 
 /**
@@ -78,7 +82,10 @@ export class ReferenceGuidesRenderer {
   private observerLineOfSight: THREE.Line;
   private axesTriad: THREE.Group;
   private distanceRingsGroup: THREE.Group;
+  private lightCylinderRing: THREE.Line;
   private starfield: THREE.Points;
+
+  private lastLightCylinderRadiusM = -1;
 
   constructor() {
     this.group = new THREE.Group();
@@ -155,6 +162,15 @@ export class ReferenceGuidesRenderer {
     this.distanceRingsGroup = new THREE.Group();
     this.distanceRingsGroup.name = "DistanceRings";
     this.group.add(this.distanceRingsGroup);
+
+    // Light cylinder R_LC = c/omega lives strictly on the rotation axis
+    // (+Y here), never tilted by the magnetic inclination alpha.
+    this.lightCylinderRing = new THREE.Line(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({ color: 0x88ccff, transparent: true, opacity: 0.35 }),
+    );
+    this.lightCylinderRing.name = "LightCylinderRing";
+    this.group.add(this.lightCylinderRing);
 
     this.starfield = this.buildStarfield();
     this.group.add(this.starfield);
@@ -251,6 +267,25 @@ export class ReferenceGuidesRenderer {
 
     this.axesTriad.visible = params.showCoordinateAxes;
 
+    // Rebuild the light cylinder geometry only when its radius changes --
+    // never allocate/dispose every frame.
+    if (params.lightCylinderRadiusM !== this.lastLightCylinderRadiusM) {
+      const lightCylinderSceneUnits = params.lightCylinderRadiusM / SCENE_RADIUS_REFERENCE_M;
+      const displayRadius = Math.min(lightCylinderSceneUnits, MAX_DISPLAY_LIGHT_CYLINDER_UNITS);
+      const ringPoints: THREE.Vector3[] = [];
+      const segments = 96;
+      for (let i = 0; i <= segments; i++) {
+        const theta = (2 * Math.PI * i) / segments;
+        ringPoints.push(new THREE.Vector3(displayRadius * Math.cos(theta), 0, displayRadius * Math.sin(theta)));
+      }
+      this.lightCylinderRing.geometry.dispose();
+      this.lightCylinderRing.geometry = new THREE.BufferGeometry().setFromPoints(ringPoints);
+      (this.lightCylinderRing.material as THREE.LineBasicMaterial).opacity =
+        lightCylinderSceneUnits > MAX_DISPLAY_LIGHT_CYLINDER_UNITS ? 0.6 : 0.3;
+      this.lastLightCylinderRadiusM = params.lightCylinderRadiusM;
+    }
+    this.lightCylinderRing.visible = params.showLightCylinder;
+
     this.distanceRingsGroup.visible = params.showDistanceRings;
     if (this.distanceRingsGroup.children.length === 0) {
       const multiples = [2, 4, 6];
@@ -300,5 +335,7 @@ export class ReferenceGuidesRenderer {
     }
     this.starfield.geometry.dispose();
     (this.starfield.material as THREE.Material).dispose();
+    this.lightCylinderRing.geometry.dispose();
+    (this.lightCylinderRing.material as THREE.Material).dispose();
   }
 }

@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { generateDipoleFieldLines, type DipoleFieldLine } from "../simulation/MagneticField";
 import { SCENE_RADIUS_REFERENCE_M } from "./types";
 
 /** Converts a meter-scale point in the dipole frame (+Z = magnetic pole) to
@@ -9,25 +8,64 @@ function toSceneSpace(x: number, y: number, z: number): THREE.Vector3 {
   return new THREE.Vector3(x * s, z * s, y * s);
 }
 
-const MAX_DISPLAY_LIGHT_CYLINDER_UNITS = 12;
+/** Exact dipole field-line curve r = r_max * sin^2(theta) from theta0 to pi - theta0, around +Z. */
+function dipoleCurvePoints(rMaxM: number, azimuthRad: number, pointsPerLine = 64): THREE.Vector3[] {
+  const theta0 = 0.02;
+  const points: THREE.Vector3[] = [];
+  for (let i = 0; i <= pointsPerLine; i++) {
+    const theta = theta0 + ((Math.PI - 2 * theta0) * i) / pointsPerLine;
+    const r = rMaxM * Math.sin(theta) ** 2;
+    const sinTheta = Math.sin(theta);
+    const cosTheta = Math.cos(theta);
+    points.push(
+      toSceneSpace(r * sinTheta * Math.cos(azimuthRad), r * sinTheta * Math.sin(azimuthRad), r * cosTheta),
+    );
+  }
+  return points;
+}
+
+/** Open polar-cap dipole trajectory from the pole outward, clipped to a maximum display radius. */
+function openFieldLinePoints(
+  rMaxM: number,
+  azimuthRad: number,
+  clipRadiusM: number,
+  sign: 1 | -1,
+  pointsPerLine = 48,
+): THREE.Vector3[] {
+  const points: THREE.Vector3[] = [];
+  for (let i = 0; i <= pointsPerLine; i++) {
+    const theta = (Math.PI / 2) * (i / pointsPerLine);
+    const r = rMaxM * Math.sin(theta) ** 2;
+    if (r > clipRadiusM) break;
+    const sinTheta = Math.sin(theta);
+    const cosTheta = Math.cos(theta) * sign;
+    points.push(
+      toSceneSpace(r * sinTheta * Math.cos(azimuthRad), r * sinTheta * Math.sin(azimuthRad), r * cosTheta),
+    );
+  }
+  return points;
+}
+
+const CLOSED_SHELL_RMAX_FACTORS = [1.9, 2.9, 4.2, 5.6];
 
 export interface MagneticFieldRendererParams {
   radiusM: number;
   lightCylinderRadiusM: number;
   fieldLineDensity: number;
   showMagneticField: boolean;
-  showLightCylinder: boolean;
+  showMagneticAxis: boolean;
 }
 
 /**
- * Renders dipole field lines, open field-line flares, the light-cylinder
- * indicator, and the magnetic axis shaft. Lives inside magneticFrameGroup,
- * where local +Y is the magnetic axis.
+ * Renders symmetric closed+open dipole field lines and the magnetic axis
+ * shaft with N/S pole arrows. Lives inside magneticFrameGroup, where local
+ * +Y is the magnetic axis. The light-cylinder indicator lives in
+ * ReferenceGuidesRenderer, aligned with the rotation axis instead -- see
+ * item 4 physics-accuracy fix.
  */
 export class MagneticFieldRenderer {
   readonly group: THREE.Group;
   private fieldLinesGroup: THREE.Group;
-  private lightCylinderRing: THREE.Line;
   private axisShaft: THREE.Mesh;
   private poleConePlus: THREE.Mesh;
   private poleConeMinus: THREE.Mesh;
@@ -43,16 +81,6 @@ export class MagneticFieldRenderer {
     this.fieldLinesGroup = new THREE.Group();
     this.fieldLinesGroup.name = "DipoleFieldLines";
     this.group.add(this.fieldLinesGroup);
-
-    const ringGeometry = new THREE.BufferGeometry();
-    const ringMaterial = new THREE.LineBasicMaterial({
-      color: 0x88ccff,
-      transparent: true,
-      opacity: 0.35,
-    });
-    this.lightCylinderRing = new THREE.Line(ringGeometry, ringMaterial);
-    this.lightCylinderRing.name = "LightCylinderRing";
-    this.group.add(this.lightCylinderRing);
 
     const shaftGeometry = new THREE.CylinderGeometry(0.015, 0.015, 1, 8);
     const shaftMaterial = new THREE.MeshBasicMaterial({ color: 0xffe9a8 });
@@ -74,33 +102,48 @@ export class MagneticFieldRenderer {
   private rebuildFieldLines(radiusM: number, lightCylinderRadiusM: number, fieldLineDensity: number): void {
     this.disposeFieldLines();
 
-    const shells = 2 + Math.round(fieldLineDensity * 1.5);
-    const azimuthCount = 4 + Math.round(fieldLineDensity * 4);
-    const lines: DipoleFieldLine[] = generateDipoleFieldLines(
-      radiusM,
-      Math.max(lightCylinderRadiusM, radiusM * 6),
-      shells,
-      azimuthCount,
-    );
-
     const closedMaterial = new THREE.LineBasicMaterial({
-      color: 0x6fb8ff,
+      color: 0x4ea8ff,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.4,
     });
     const openMaterial = new THREE.LineBasicMaterial({
-      color: 0xd6ff8a,
+      color: 0x7ef3d4,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.55,
     });
 
-    for (const line of lines) {
-      const points = line.points.map((p) => toSceneSpace(p.x, p.y, p.z));
-      const geometry = new THREE.BufferGeometry().setFromPoints(points);
-      const material = line.classification === "closed" ? closedMaterial : openMaterial;
-      const mesh = new THREE.Line(geometry, material);
-      mesh.name = line.classification === "closed" ? "ClosedFieldLine" : "OpenFieldLine";
-      this.fieldLinesGroup.add(mesh);
+    // 3-4 symmetric closed dipole shells across 8 + 4*density evenly spaced
+    // azimuths covering the full 0..2*pi, 100% symmetric north-south and
+    // azimuthally.
+    const azimuthCount = 8 + 4 * fieldLineDensity;
+    for (const factor of CLOSED_SHELL_RMAX_FACTORS) {
+      const rMax = radiusM * factor;
+      for (let a = 0; a < azimuthCount; a++) {
+        const azimuthRad = (2 * Math.PI * a) / azimuthCount;
+        const points = dipoleCurvePoints(rMax, azimuthRad);
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const mesh = new THREE.Line(geometry, closedMaterial);
+        mesh.name = "ClosedFieldLine";
+        this.fieldLinesGroup.add(mesh);
+      }
+    }
+
+    // 10-16 open polar-cap field lines flaring from BOTH poles, clipped at
+    // 5.2 * sceneRadius (expressed in meters here).
+    const openLineCount = 12;
+    const openRMax = Math.max(lightCylinderRadiusM, 18 * radiusM);
+    const clipRadiusM = 5.2 * radiusM;
+    for (let a = 0; a < openLineCount; a++) {
+      const azimuthRad = (2 * Math.PI * a) / openLineCount;
+      for (const sign of [1, -1] as const) {
+        const points = openFieldLinePoints(openRMax, azimuthRad, clipRadiusM, sign);
+        if (points.length < 2) continue;
+        const geometry = new THREE.BufferGeometry().setFromPoints(points);
+        const mesh = new THREE.Line(geometry, openMaterial);
+        mesh.name = "OpenFieldLine";
+        this.fieldLinesGroup.add(mesh);
+      }
     }
 
     this.lastRadiusM = radiusM;
@@ -131,32 +174,23 @@ export class MagneticFieldRenderer {
 
     this.fieldLinesGroup.visible = params.showMagneticField;
 
-    const lightCylinderSceneUnits = params.lightCylinderRadiusM * scale;
-    const displayRadius = Math.min(lightCylinderSceneUnits, MAX_DISPLAY_LIGHT_CYLINDER_UNITS);
-    const ringPoints: THREE.Vector3[] = [];
-    const segments = 96;
-    for (let i = 0; i <= segments; i++) {
-      const theta = (2 * Math.PI * i) / segments;
-      ringPoints.push(new THREE.Vector3(displayRadius * Math.cos(theta), 0, displayRadius * Math.sin(theta)));
-    }
-    this.lightCylinderRing.geometry.dispose();
-    this.lightCylinderRing.geometry = new THREE.BufferGeometry().setFromPoints(ringPoints);
-    this.lightCylinderRing.visible = params.showLightCylinder;
-    (this.lightCylinderRing.material as THREE.LineBasicMaterial).opacity =
-      lightCylinderSceneUnits > MAX_DISPLAY_LIGHT_CYLINDER_UNITS ? 0.6 : 0.3;
-
+    // Symmetric magnetic axis: shaft spans -shaftLength to +shaftLength,
+    // gold N-pole arrow at +shaftLength, sapphire S-pole arrow at
+    // -shaftLength. showMagneticAxis genuinely hides/shows the whole axis.
     const radiusScene = params.radiusM * scale;
     const shaftLength = radiusScene * 2.6;
-    this.axisShaft.scale.set(1, shaftLength, 1);
-    this.axisShaft.position.set(0, shaftLength / 2, 0);
+    this.axisShaft.scale.set(1, shaftLength * 2, 1);
+    this.axisShaft.position.set(0, 0, 0);
     this.poleConePlus.position.set(0, shaftLength, 0);
-    this.poleConeMinus.position.set(0, -shaftLength * 0.02, 0);
+    this.poleConeMinus.position.set(0, -shaftLength, 0);
+
+    this.axisShaft.visible = params.showMagneticAxis;
+    this.poleConePlus.visible = params.showMagneticAxis;
+    this.poleConeMinus.visible = params.showMagneticAxis;
   }
 
   dispose(): void {
     this.disposeFieldLines();
-    this.lightCylinderRing.geometry.dispose();
-    (this.lightCylinderRing.material as THREE.Material).dispose();
     this.axisShaft.geometry.dispose();
     (this.axisShaft.material as THREE.Material).dispose();
     this.poleConePlus.geometry.dispose();

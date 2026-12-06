@@ -1,0 +1,452 @@
+{
+  "voice": "en-US-ChristopherNeural",
+  "fps": 60,
+  "transition_overlap_s": 0.5,
+  "total_duration_s": 321.133,
+  "scenes": [
+    {
+      "scene_number": 1,
+      "id": "01_intro_neutron_star",
+      "title": "Introduction to a Neutron Star",
+      "audio_wav": "video/audio/scene_01_intro_neutron_star.wav",
+      "audio_m4a": "video/audio/scene_01_intro_neutron_star.m4a",
+      "duration_s": 24.133333,
+      "frames_60fps": 1448,
+      "global_start_s": 0.0,
+      "global_end_s": 24.133333,
+      "cues": [
+        {
+          "index": 1,
+          "text": "When a massive star collapses in a core-collapse supernova, gravity crushes its core to nuclear density.",
+          "local_start": 0.7,
+          "local_end": 7.9,
+          "global_start": 0.7,
+          "global_end": 7.9
+        },
+        {
+          "index": 2,
+          "text": "More than one point four solar masses is compressed into a sphere roughly twelve kilometers across.",
+          "local_start": 8.25,
+          "local_end": 14.802,
+          "global_start": 8.25,
+          "global_end": 14.802
+        },
+        {
+          "index": 3,
+          "text": "Welcome to PULSAR \u2014 an interactive, SI-grounded scientific simulator of rapidly rotating neutron stars.",
+          "local_start": 15.152,
+          "local_end": 23.288,
+          "global_start": 15.152,
+          "global_end": 23.288
+        }
+      ]
+    },
+    {
+      "scene_number": 2,
+      "id": "02_surface_closeup",
+      "title": "Neutron Star Surface & Thermal Structure",
+      "audio_wav": "video/audio/scene_02_surface_closeup.wav",
+      "audio_m4a": "video/audio/scene_02_surface_closeup.m4a",
+      "duration_s": 24.633333,
+      "frames_60fps": 1478,
+      "global_start_s": 23.633333,
+      "global_end_s": 48.266667,
+      "cues": [
+        {
+          "index": 4,
+          "text": "At the stellar surface, mean densities exceed two point eight times ten to the seventeen kilograms per cubic meter.",
+          "local_start": 0.55,
+          "local_end": 8.278,
+          "global_start": 24.183,
+          "global_end": 31.911
+        },
+        {
+          "index": 5,
+          "text": "Thermal radiation from the cooling iron crust peaks in soft X-rays at temperatures near one million Kelvin.",
+          "local_start": 8.628,
+          "local_end": 15.876,
+          "global_start": 32.261,
+          "global_end": 39.509
+        },
+        {
+          "index": 6,
+          "text": "Focused currents heat two opposing magnetic polar caps, shown here in false-color X-ray visualization.",
+          "local_start": 16.226,
+          "local_end": 23.786,
+          "global_start": 39.859,
+          "global_end": 47.419
+        }
+      ]
+    },
+    {
+      "scene_number": 3,
+      "id": "03_rotation_demo",
+      "title": "Conservation of Angular Momentum & Rapid Rotation",
+      "audio_wav": "video/audio/scene_03_rotation_demo.wav",
+      "audio_m4a": "video/audio/scene_03_rotation_demo.m4a",
+      "duration_s": 31.016667,
+      "frames_60fps": 1861,
+      "global_start_s": 47.766667,
+      "global_end_s": 78.783333,
+      "cues": [
+        {
+          "index": 7,
+          "text": "As the progenitor core collapses by five orders of magnitude, conservation of angular momentum spins it to extreme speeds.",
+          "local_start": 0.55,
+          "local_end": 9.142,
+          "global_start": 48.317,
+          "global_end": 56.909
+        },
+        {
+          "index": 8,
+          "text": "Classical pulsars like PSR B1919 plus 21 rotate once every one point three four seconds.",
+          "local_start": 9.492,
+          "local_end": 17.532,
+          "global_start": 57.259,
+          "global_end": 65.299
+        },
+        {
+          "index": 9,
+          "text": "Recycled millisecond pulsars like PSR J1748 minus 2446ad spin at seven hundred sixteen hertz \u2014 shown here in two-hundred-times slow motion.",
+          "local_start": 17.882,
+          "local_end": 30.17,
+          "global_start": 65.649,
+          "global_end": 77.937
+        }
+      ]
+    },
+    {
+      "scene_number": 4,
+      "id": "04_magnetic_field",
+      "title": "Dipole Magnetic Field Structure",
+      "audio_wav": "video/audio/scene_04_magnetic_field.wav",
+      "audio_m4a": "video/audio/scene_04_magnetic_field.m4a",
+      "duration_s": 26.683333,
+      "frames_60fps": 1601,
+      "global_start_s": 78.283333,
+      "global_end_s": 104.966667,
+      "cues": [
+        {
+          "index": 10,
+          "text": "Neutron stars sustain immense surface magnetic fields, from ten to the eight to over ten to the twelve Gauss.",
+          "local_start": 0.55,
+          "local_end": 8.062,
+          "global_start": 78.833,
+          "global_end": 86.345
+        },
+        {
+          "index": 11,
+          "text": "An ideal centered dipole approximates closed co-rotating shells inside the light cylinder, where co-rotation equals the speed of light.",
+          "local_start": 8.412,
+          "local_end": 17.292,
+          "global_start": 86.695,
+          "global_end": 95.575
+        },
+        {
+          "index": 12,
+          "text": "Field lines crossing the light cylinder remain open at the polar caps, channeling relativistic particles into deep space.",
+          "local_start": 17.642,
+          "local_end": 25.826,
+          "global_start": 95.925,
+          "global_end": 104.109
+        }
+      ]
+    },
+    {
+      "scene_number": 5,
+      "id": "05_axis_misalignment",
+      "title": "Magnetic Axis vs. Rotational Axis",
+      "audio_wav": "video/audio/scene_05_axis_misalignment.wav",
+      "audio_m4a": "video/audio/scene_05_axis_misalignment.m4a",
+      "duration_s": 24.033333,
+      "frames_60fps": 1442,
+      "global_start_s": 104.466667,
+      "global_end_s": 128.5,
+      "cues": [
+        {
+          "index": 13,
+          "text": "Crucially, a pulsar's magnetic axis is tilted by an inclination angle alpha relative to its spin axis.",
+          "local_start": 0.55,
+          "local_end": 8.326,
+          "global_start": 105.017,
+          "global_end": 112.793
+        },
+        {
+          "index": 14,
+          "text": "Because the magnetic field is anchored to the conducting star, the dipole co-rotates rigidly as the star spins.",
+          "local_start": 8.676,
+          "local_end": 16.236,
+          "global_start": 113.143,
+          "global_end": 120.703
+        },
+        {
+          "index": 15,
+          "text": "Increasing the magnetic inclination widens the cone swept through space by both magnetic poles.",
+          "local_start": 16.586,
+          "local_end": 23.186,
+          "global_start": 121.053,
+          "global_end": 127.653
+        }
+      ]
+    },
+    {
+      "scene_number": 6,
+      "id": "06_sweeping_beams",
+      "title": "Sweeping Emission Beams & Wavelength Modes",
+      "audio_wav": "video/audio/scene_06_sweeping_beams.wav",
+      "audio_m4a": "video/audio/scene_06_sweeping_beams.m4a",
+      "duration_s": 26.283333,
+      "frames_60fps": 1577,
+      "global_start_s": 128.0,
+      "global_end_s": 154.283333,
+      "cues": [
+        {
+          "index": 16,
+          "text": "Coherent nonthermal radio emission and high-energy radiation emerge in two opposite beams aligned with the magnetic poles.",
+          "local_start": 0.55,
+          "local_end": 8.614,
+          "global_start": 128.55,
+          "global_end": 136.614
+        },
+        {
+          "index": 17,
+          "text": "These glowing cones are explicit false-color visualizations \u2014 real radio waves and X-rays are invisible to human eyes.",
+          "local_start": 8.964,
+          "local_end": 17.34,
+          "global_start": 136.964,
+          "global_end": 145.34
+        },
+        {
+          "index": 18,
+          "text": "Switching beam geometry from Gaussian to core-cone reveals how magnetospheric structure shapes the emitted radiation.",
+          "local_start": 17.69,
+          "local_end": 25.442,
+          "global_start": 145.69,
+          "global_end": 153.442
+        }
+      ]
+    },
+    {
+      "scene_number": 7,
+      "id": "07_observer_pulses",
+      "title": "The Lighthouse Effect & Virtual Observer",
+      "audio_wav": "video/audio/scene_07_observer_pulses.wav",
+      "audio_m4a": "video/audio/scene_07_observer_pulses.m4a",
+      "duration_s": 24.683333,
+      "frames_60fps": 1481,
+      "global_start_s": 153.783333,
+      "global_end_s": 178.466667,
+      "cues": [
+        {
+          "index": 19,
+          "text": "A distant observer along line of sight inclination zeta detects radiation only when an emission beam sweeps past Earth.",
+          "local_start": 0.55,
+          "local_end": 8.614,
+          "global_start": 154.333,
+          "global_end": 162.397
+        },
+        {
+          "index": 20,
+          "text": "This geometric lighthouse effect produces strictly periodic pulses synchronized to the neutron star's rotation.",
+          "local_start": 8.964,
+          "local_end": 16.476,
+          "global_start": 162.747,
+          "global_end": 170.259
+        },
+        {
+          "index": 21,
+          "text": "Each sweep illuminates our virtual radio telescope in exact phase with the calculated beam intensity.",
+          "local_start": 16.826,
+          "local_end": 23.834,
+          "global_start": 170.609,
+          "global_end": 177.617
+        }
+      ]
+    },
+    {
+      "scene_number": 8,
+      "id": "08_live_waveform",
+      "title": "Live Pulse Waveform & Profile Analysis",
+      "audio_wav": "video/audio/scene_08_live_waveform.wav",
+      "audio_m4a": "video/audio/scene_08_live_waveform.m4a",
+      "duration_s": 29.1,
+      "frames_60fps": 1746,
+      "global_start_s": 177.966667,
+      "global_end_s": 207.066667,
+      "cues": [
+        {
+          "index": 22,
+          "text": "The real-time oscilloscope plots observed intensity versus time, yielding pulse period, frequency, and half-maximum width W50.",
+          "local_start": 0.55,
+          "local_end": 10.438,
+          "global_start": 178.517,
+          "global_end": 188.405
+        },
+        {
+          "index": 23,
+          "text": "Folding the signal over one full rotational phase reveals the Crab Pulsar's characteristic main pulse and opposite-pole interpulse.",
+          "local_start": 10.788,
+          "local_end": 19.5,
+          "global_start": 188.755,
+          "global_end": 197.467
+        },
+        {
+          "index": 24,
+          "text": "Optional stochastic jitter approximates observed pulse-to-pulse variability without fabricating first-principles plasma physics.",
+          "local_start": 19.85,
+          "local_end": 28.25,
+          "global_start": 197.817,
+          "global_end": 206.217
+        }
+      ]
+    },
+    {
+      "scene_number": 9,
+      "id": "09_parameter_manipulation",
+      "title": "Interactive Physical Parameter Exploration",
+      "audio_wav": "video/audio/scene_09_parameter_manipulation.wav",
+      "audio_m4a": "video/audio/scene_09_parameter_manipulation.m4a",
+      "duration_s": 27.566667,
+      "frames_60fps": 1654,
+      "global_start_s": 206.566667,
+      "global_end_s": 234.133333,
+      "cues": [
+        {
+          "index": 25,
+          "text": "Adjusting rotation period, inclination angle, or beam half-opening angle updates every equation and 3D geometry live.",
+          "local_start": 0.55,
+          "local_end": 9.694,
+          "global_start": 207.117,
+          "global_end": 216.261
+        },
+        {
+          "index": 26,
+          "text": "Notice how narrowing the emission cone sharpens the observed pulse duty cycle while preserving rotational frequency.",
+          "local_start": 10.044,
+          "local_end": 17.556,
+          "global_start": 216.611,
+          "global_end": 224.123
+        },
+        {
+          "index": 27,
+          "text": "Built-in stability checks immediately flag unphysical regimes, including superluminal equators and Keplerian mass-shedding limits.",
+          "local_start": 17.906,
+          "local_end": 26.714,
+          "global_start": 224.473,
+          "global_end": 233.281
+        }
+      ]
+    },
+    {
+      "scene_number": 10,
+      "id": "10_relativity_visualization",
+      "title": "General Relativity: Schwarzschild Baseline",
+      "audio_wav": "video/audio/scene_10_relativity_visualization.wav",
+      "audio_m4a": "video/audio/scene_10_relativity_visualization.m4a",
+      "duration_s": 31.883333,
+      "frames_60fps": 1913,
+      "global_start_s": 233.633333,
+      "global_end_s": 265.516667,
+      "cues": [
+        {
+          "index": 28,
+          "text": "For massive neutron stars like PSR J0740 plus 6620 at two point zero eight solar masses, compactness approaches zero point five.",
+          "local_start": 0.55,
+          "local_end": 12.814,
+          "global_start": 234.183,
+          "global_end": 246.447
+        },
+        {
+          "index": 29,
+          "text": "Using the non-rotating Schwarzschild metric as a baseline, Flamm's paraboloid embeds the curved equatorial spatial slice.",
+          "local_start": 13.164,
+          "local_end": 21.636,
+          "global_start": 246.797,
+          "global_end": 255.269
+        },
+        {
+          "index": 30,
+          "text": "Fourth-order Runge-Kutta geodesics trace gravitational light bending, revealing more than half the stellar surface and redshifting thermal light.",
+          "local_start": 21.986,
+          "local_end": 31.034,
+          "global_start": 255.619,
+          "global_end": 264.667
+        }
+      ]
+    },
+    {
+      "scene_number": 11,
+      "id": "11_scientific_dashboard",
+      "title": "Scientific Data, Units & Real Pulsar Presets",
+      "audio_wav": "video/audio/scene_11_scientific_dashboard.wav",
+      "audio_m4a": "video/audio/scene_11_scientific_dashboard.m4a",
+      "duration_s": 30.783333,
+      "frames_60fps": 1847,
+      "global_start_s": 265.016667,
+      "global_end_s": 295.8,
+      "cues": [
+        {
+          "index": 31,
+          "text": "The Scientific Data panel displays live SI equations with seamless switching between SI, Astronomical, and CGS units.",
+          "local_start": 0.55,
+          "local_end": 9.454,
+          "global_start": 265.567,
+          "global_end": 274.471
+        },
+        {
+          "index": 32,
+          "text": "Six documented real pulsars include traceable citations, uncertainties, and explicit tags separating measured values from assumed parameters.",
+          "local_start": 9.804,
+          "local_end": 20.1,
+          "global_start": 274.821,
+          "global_end": 285.117
+        },
+        {
+          "index": 33,
+          "text": "Independent reviews and ninety-two automated tests verify dimensional consistency, dipole spin-down, and relativistic limiting cases.",
+          "local_start": 20.45,
+          "local_end": 29.93,
+          "global_start": 285.467,
+          "global_end": 294.947
+        }
+      ]
+    },
+    {
+      "scene_number": 12,
+      "id": "12_final_overview",
+      "title": "Complete Pulsar System Overview",
+      "audio_wav": "video/audio/scene_12_final_overview.wav",
+      "audio_m4a": "video/audio/scene_12_final_overview.m4a",
+      "duration_s": 25.833333,
+      "frames_60fps": 1550,
+      "global_start_s": 295.3,
+      "global_end_s": 321.133333,
+      "cues": [
+        {
+          "index": 34,
+          "text": "Combining rotation dynamics, dipole magnetospheres, lighthouse geometry, and general relativity reveals the physics of cosmic clocks.",
+          "local_start": 0.55,
+          "local_end": 10.318,
+          "global_start": 295.85,
+          "global_end": 305.618
+        },
+        {
+          "index": 35,
+          "text": "Every visualization in PULSAR distinguishes validated physical laws from documented scientific approximations.",
+          "local_start": 10.668,
+          "local_end": 18.492,
+          "global_start": 305.968,
+          "global_end": 313.792
+        },
+        {
+          "index": 36,
+          "text": "Project PULSAR \u2014 exploring the extreme astrophysics of neutron stars.",
+          "local_start": 18.842,
+          "local_end": 24.626,
+          "global_start": 314.142,
+          "global_end": 319.926
+        }
+      ]
+    }
+  ]
+}

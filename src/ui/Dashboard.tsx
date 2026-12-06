@@ -143,6 +143,7 @@ export function Dashboard(props: DashboardProps) {
           pulsar={pulsar}
           visualOptions={visualOptions}
           activePulsarName={activePresetName}
+          hudMode={hudMode}
           onFrame={props.onFrame}
           onSceneReady={props.onSceneReady}
         />

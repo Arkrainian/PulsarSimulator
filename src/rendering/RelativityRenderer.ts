@@ -9,27 +9,17 @@ import { SCENE_RADIUS_REFERENCE_M } from "./types";
 
 const SCALE = 1 / SCENE_RADIUS_REFERENCE_M;
 
-const PARABOLOID_VERTEX_SHADER = /* glsl */ `
-  varying float vRadiusNorm;
-
-  attribute float radiusNorm;
-
-  void main() {
-    vRadiusNorm = radiusNorm;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+/** Warm amber-gold near the Schwarzschild well, through cool violet-indigo, to near-black/transparent at the rim. */
+function paraboloidColorForRadiusNorm(radiusNorm: number): THREE.Color {
+  const amberGold = new THREE.Color(0xffc24a);
+  const violetIndigo = new THREE.Color(0x4a3a8a);
+  const nearBlack = new THREE.Color(0x050814);
+  const t = Math.min(1, Math.max(0, radiusNorm));
+  if (t < 0.5) {
+    return amberGold.clone().lerp(violetIndigo, t / 0.5);
   }
-`;
-
-const PARABOLOID_FRAGMENT_SHADER = /* glsl */ `
-  varying float vRadiusNorm;
-
-  void main() {
-    vec3 farColor = vec3(0.27, 0.32, 0.55);
-    vec3 nearColor = vec3(1.0, 0.76, 0.32);
-    vec3 color = mix(nearColor, farColor, clamp(vRadiusNorm, 0.0, 1.0));
-    gl_FragColor = vec4(color, 0.55);
-  }
-`;
+  return violetIndigo.clone().lerp(nearBlack, (t - 0.5) / 0.5);
+}
 
 export interface RelativityRendererParams {
   massKg: number;
@@ -49,7 +39,7 @@ export interface RelativityRendererParams {
  */
 export class RelativityRenderer {
   readonly group: THREE.Group;
-  private paraboloidMesh: THREE.Mesh;
+  private paraboloidLines: THREE.LineSegments;
   private geodesicGroup: THREE.Group;
   private schwarzschildSphere: THREE.Mesh;
   private photonSphereRing: THREE.LineSegments;
@@ -62,16 +52,14 @@ export class RelativityRenderer {
     this.group = new THREE.Group();
     this.group.name = "RelativityRenderer";
 
-    const paraboloidMaterial = new THREE.ShaderMaterial({
-      vertexShader: PARABOLOID_VERTEX_SHADER,
-      fragmentShader: PARABOLOID_FRAGMENT_SHADER,
+    const paraboloidMaterial = new THREE.LineBasicMaterial({
+      vertexColors: true,
       transparent: true,
-      side: THREE.DoubleSide,
-      wireframe: true,
+      opacity: 0.85,
     });
-    this.paraboloidMesh = new THREE.Mesh(new THREE.BufferGeometry(), paraboloidMaterial);
-    this.paraboloidMesh.name = "FlammParaboloid";
-    this.group.add(this.paraboloidMesh);
+    this.paraboloidLines = new THREE.LineSegments(new THREE.BufferGeometry(), paraboloidMaterial);
+    this.paraboloidLines.name = "FlammParaboloid";
+    this.group.add(this.paraboloidLines);
 
     this.geodesicGroup = new THREE.Group();
     this.geodesicGroup.name = "PhotonGeodesics";
@@ -98,45 +86,64 @@ export class RelativityRenderer {
     this.group.add(this.photonSphereRing);
   }
 
+  /**
+   * Clean non-triangulated Flamm's paraboloid: concentric radial rings plus
+   * radial meridian spokes, built purely from THREE.LineSegments so no
+   * diagonal triangle edges are ever visible.
+   */
   private rebuildParaboloid(radiusM: number, rSchwarzschildM: number): void {
-    const radialSteps = 48;
-    const angularSteps = 64;
-    const outerR = radiusM * 10;
+    const ringCount = 22;
+    const spokeCount = 36;
+    const outerR = radiusM * 9.5;
 
     const positions: number[] = [];
-    const radiusNorms: number[] = [];
-    const indices: number[] = [];
+    const colors: number[] = [];
 
-    for (let i = 0; i <= radialSteps; i++) {
-      const r = radiusM + ((outerR - radiusM) * i) / radialSteps;
+    const ringRadii: number[] = [];
+    const ringHeights: number[] = [];
+    for (let i = 0; i < ringCount; i++) {
+      const r = radiusM + ((outerR - radiusM) * i) / (ringCount - 1);
       const z = flammParaboloidZ(Math.max(r, rSchwarzschildM), rSchwarzschildM);
       const height = Number.isFinite(z) ? -z * SCALE : 0;
-      const radiusNorm = i / radialSteps;
+      ringRadii.push(r);
+      ringHeights.push(height);
+    }
 
-      for (let j = 0; j <= angularSteps; j++) {
-        const theta = (2 * Math.PI * j) / angularSteps;
-        positions.push(r * SCALE * Math.cos(theta), height, r * SCALE * Math.sin(theta));
-        radiusNorms.push(radiusNorm);
+    const pointAt = (ringIdx: number, angularIdx: number, angularSteps: number): [number, number, number] => {
+      const r = ringRadii[ringIdx]!;
+      const theta = (2 * Math.PI * angularIdx) / angularSteps;
+      return [r * SCALE * Math.cos(theta), ringHeights[ringIdx]!, r * SCALE * Math.sin(theta)];
+    };
+
+    const pushSegment = (a: [number, number, number], b: [number, number, number], radiusNorm: number): void => {
+      const color = paraboloidColorForRadiusNorm(radiusNorm);
+      positions.push(...a, ...b);
+      colors.push(color.r, color.g, color.b, color.r, color.g, color.b);
+    };
+
+    const ringSegments = 72;
+    for (let i = 0; i < ringCount; i++) {
+      const radiusNorm = i / (ringCount - 1);
+      for (let j = 0; j < ringSegments; j++) {
+        const a = pointAt(i, j, ringSegments);
+        const b = pointAt(i, j + 1, ringSegments);
+        pushSegment(a, b, radiusNorm);
       }
     }
 
-    const rowLength = angularSteps + 1;
-    for (let i = 0; i < radialSteps; i++) {
-      for (let j = 0; j < angularSteps; j++) {
-        const a = i * rowLength + j;
-        const b = a + rowLength;
-        const c = a + 1;
-        const d = b + 1;
-        indices.push(a, b, c, b, d, c);
+    for (let s = 0; s < spokeCount; s++) {
+      for (let i = 0; i < ringCount - 1; i++) {
+        const a = pointAt(i, s, spokeCount);
+        const b = pointAt(i + 1, s, spokeCount);
+        pushSegment(a, b, (i + 0.5) / (ringCount - 1));
       }
     }
 
-    this.paraboloidMesh.geometry.dispose();
+    this.paraboloidLines.geometry.dispose();
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute("radiusNorm", new THREE.Float32BufferAttribute(radiusNorms, 1));
-    geometry.setIndex(indices);
-    this.paraboloidMesh.geometry = geometry;
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    this.paraboloidLines.geometry = geometry;
   }
 
   private rebuildGeodesics(radiusM: number, rSchwarzschildM: number, observerDirection3D: THREE.Vector3): void {
@@ -155,19 +162,24 @@ export class RelativityRenderer {
       basisB.set(0, 0, 1);
     }
 
-    const bentMaterial = new THREE.LineBasicMaterial({ color: 0xffb648, transparent: true, opacity: 0.85 });
+    // Elevated slightly above the Flamm grid so the crisp golden-amber
+    // geodesics are unmistakable against it.
+    const GEODESIC_LIFT = 0.015;
+    const lift = (p: THREE.Vector3): THREE.Vector3 => p.clone().add(new THREE.Vector3(0, GEODESIC_LIFT, 0));
+
+    const bentMaterial = new THREE.LineBasicMaterial({ color: 0xffc857, transparent: true, opacity: 0.95 });
     const flatMaterial = new THREE.LineDashedMaterial({
-      color: 0x888898,
+      color: 0x64748b,
       dashSize: 0.08,
       gapSize: 0.06,
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.35,
     });
 
     const lensingRays = computeGravitationalLensingRays(radiusM, rSchwarzschildM, 10);
     for (const ray of lensingRays) {
-      const points = ray.result.points.map(
-        (p) => new THREE.Vector3().addScaledVector(basisA, p.x * SCALE).addScaledVector(basisB, p.y * SCALE),
+      const points = ray.result.points.map((p) =>
+        lift(new THREE.Vector3().addScaledVector(basisA, p.x * SCALE).addScaledVector(basisB, p.y * SCALE)),
       );
       if (points.length < 2) continue;
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -191,8 +203,8 @@ export class RelativityRenderer {
     for (const b of flybyImpactParams) {
       const flyby = integrateSchwarzschildFlybyRay(b, rSchwarzschildM, startR, 200_000, 0.0005);
       if (flyby.points.length < 2) continue;
-      const points = flyby.points.map(
-        (p) => new THREE.Vector3().addScaledVector(basisA, p.x * SCALE).addScaledVector(basisB, p.y * SCALE),
+      const points = flyby.points.map((p) =>
+        lift(new THREE.Vector3().addScaledVector(basisA, p.x * SCALE).addScaledVector(basisB, p.y * SCALE)),
       );
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const line = new THREE.Line(geometry, bentMaterial);
@@ -235,13 +247,13 @@ export class RelativityRenderer {
       this.lastObserverDir.copy(params.observerDirection3D);
     }
 
-    this.paraboloidMesh.visible = params.showSpacetimeGrid;
+    this.paraboloidLines.visible = params.showSpacetimeGrid;
     this.geodesicGroup.visible = params.showPhotonGeodesics;
   }
 
   dispose(): void {
-    this.paraboloidMesh.geometry.dispose();
-    (this.paraboloidMesh.material as THREE.Material).dispose();
+    this.paraboloidLines.geometry.dispose();
+    (this.paraboloidLines.material as THREE.Material).dispose();
     for (const child of this.geodesicGroup.children) {
       const line = child as THREE.Line;
       line.geometry.dispose();

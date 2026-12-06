@@ -76,26 +76,20 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     return sum;
   }
 
-  // Approximate Planckian-locus blackbody color (Tanner Helland fit),
-  // normalized for display rather than radiometrically exact.
-  vec3 blackbodyColor(float tempK) {
-    float t = clamp(tempK, 1000.0, 40000.0) / 100.0;
-    float r, g, b;
-    if (t <= 66.0) {
-      r = 255.0;
-      g = 99.4708025861 * log(t) - 161.1195681661;
-    } else {
-      r = 329.698727446 * pow(t - 60.0, -0.1332047592);
-      g = 288.1221695283 * pow(t - 60.0, -0.0755148492);
-    }
-    if (t >= 66.0) {
-      b = 255.0;
-    } else if (t <= 19.0) {
-      b = 0.0;
-    } else {
-      b = 138.5177312231 * log(t - 10.0) - 305.0447927307;
-    }
-    return clamp(vec3(r, g, b) / 255.0, 0.0, 1.0);
+  // Astrophysical hot-blue/sapphire-white neutron-star crust palette, mapped
+  // from effective temperature. Deliberately NOT a literal blackbody fit --
+  // real neutron star crust temperatures (1e5-1e7 K) all sit deep in the
+  // UV/X-ray tail of Planck's law and render as flat white; this piecewise
+  // ramp preserves dramatic hue separation for documentary readability.
+  vec3 crustPalette(float tempK) {
+    vec3 coolSteelViolet = vec3(0.16, 0.22, 0.46);
+    vec3 sapphireCyanWhite = vec3(0.42, 0.72, 0.98);
+    vec3 brilliantBlueWhite = vec3(0.82, 0.92, 1.0);
+    float lowMid = smoothstep(1.0e5, 7.0e5, tempK);
+    float midHigh = smoothstep(7.0e5, 2.0e6, tempK);
+    vec3 color = mix(coolSteelViolet, sapphireCyanWhite, lowMid);
+    color = mix(color, brilliantBlueWhite, midHigh);
+    return color;
   }
 
   void main() {
@@ -109,31 +103,43 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     float gridLine = 1.0 - smoothstep(0.0, 0.02, min(latLines, lonLines));
     float grid = gridLine * uShowGrid * 0.25;
 
-    // Procedural crust micro-texture: subtle thermal anisotropy / magnetic stress striations.
+    // Multi-octave crust convection cells: darker iron-crust granulation.
     float crust = fbm(dirLocal * 6.0 + vec3(0.0, uTime * 0.01, 0.0));
-    float stress = fbm(dirLocal * 14.0 - vec3(uTime * 0.005, 0.0, 0.0));
-    float texture = 0.92 + 0.06 * crust + 0.025 * stress;
+    float fineCrust = fbm(dirLocal * 16.0 - vec3(uTime * 0.004, 0.0, 0.0));
 
-    // Dual magnetic polar-cap thermal hotspots.
+    // Magnetic crustal stress striations, subtly aligned with polar latitude.
+    vec3 poleAxis = normalize(uMagneticPoleLocal);
+    float latFromPole = acos(clamp(dot(dirLocal, poleAxis), -1.0, 1.0));
+    vec3 striationCoord = dirLocal * 10.0 + poleAxis * latFromPole * 2.5 + vec3(uTime * 0.006, 0.0, 0.0);
+    float stress = fbm(striationCoord);
+
+    // Balanced crust luminance (~0.45-0.85) so detail + limb darkening read
+    // with dramatic dynamic range and never clip flat white under ACES.
+    float texture = 0.65 + 0.2 * (crust - 0.5) + 0.08 * (fineCrust - 0.5) + 0.12 * (stress - 0.5);
+    texture = clamp(texture, 0.45, 0.85);
+
+    // Dual magnetic polar-cap thermal hotspots with soft Gaussian falloff.
     float capAngle = max(uPolarCapHalfAngleRad, ${MIN_HOTSPOT_ANGLE_RAD.toFixed(3)});
     float cosCap = cos(capAngle);
-    float cosToPlus = dot(dirLocal, normalize(uMagneticPoleLocal));
-    float cosToMinus = dot(dirLocal, -normalize(uMagneticPoleLocal));
-    float edge = 0.08;
-    float hotspotPlus = smoothstep(cosCap - edge, cosCap + edge, cosToPlus);
-    float hotspotMinus = smoothstep(cosCap - edge, cosCap + edge, cosToMinus);
+    float angleToPlus = acos(clamp(dot(dirLocal, poleAxis), -1.0, 1.0));
+    float angleToMinus = acos(clamp(dot(dirLocal, -poleAxis), -1.0, 1.0));
+    float capHalfWidth = acos(clamp(cosCap, -1.0, 1.0));
+    float sigma = max(capHalfWidth * 0.55, 0.02);
+    float hotspotPlus = exp(-(angleToPlus * angleToPlus) / (2.0 * sigma * sigma));
+    float hotspotMinus = exp(-(angleToMinus * angleToMinus) / (2.0 * sigma * sigma));
     float hotspot = max(hotspotPlus, hotspotMinus);
 
-    float hotspotBoost = (uWavelengthMode == 1 || uWavelengthMode == 2) ? 2.2 : 1.0;
-    vec3 hotspotColor = (uWavelengthMode == 1) ? vec3(0.75, 0.85, 1.0) : vec3(1.0, 0.92, 0.75);
+    bool emphasizeHotspot = (uWavelengthMode == 1 || uWavelengthMode == 2);
+    float hotspotBoost = emphasizeHotspot ? 2.6 : 1.3;
+    vec3 hotspotColor = (uWavelengthMode == 1) ? vec3(0.78, 0.93, 1.0) : vec3(1.0, 0.95, 0.78);
 
-    vec3 baseColor = blackbodyColor(uTempK) * texture;
-    vec3 color = mix(baseColor, hotspotColor, clamp(hotspot * hotspotBoost, 0.0, 1.0));
+    vec3 baseColor = crustPalette(uTempK) * texture;
+    vec3 color = mix(baseColor, hotspotColor, clamp(pow(hotspot, 1.4) * hotspotBoost, 0.0, 1.0));
     color += grid * vec3(0.6, 0.85, 1.0);
 
-    // Limb darkening against the view direction.
+    // Strong realistic limb darkening against the view direction.
     float ndotv = clamp(dot(normalize(vNormalWorld), normalize(vViewDir)), 0.0, 1.0);
-    float limbDarkening = mix(0.55, 1.0, pow(ndotv, 0.65));
+    float limbDarkening = mix(0.35, 1.0, pow(ndotv, 0.65));
     color *= limbDarkening;
 
     gl_FragColor = vec4(color, 1.0);
@@ -158,8 +164,12 @@ const CORONA_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uGlowColor;
 
   void main() {
-    float fresnel = pow(1.0 - clamp(dot(normalize(vNormalWorld), normalize(vViewDir)), 0.0, 1.0), 3.0);
-    gl_FragColor = vec4(uGlowColor, fresnel * 0.35);
+    float ndotv = dot(normalize(vNormalWorld), normalize(vViewDir));
+    // Soft additive Fresnel glow, smooth on both faces of the backside
+    // shell, fading cleanly to 0.0 alpha well before the silhouette edge --
+    // zero hard ring boundary.
+    float fresnel = pow(clamp(1.0 - abs(ndotv), 0.0, 1.0), 3.8);
+    gl_FragColor = vec4(uGlowColor, fresnel * 0.42);
   }
 `;
 
@@ -211,7 +221,7 @@ export class StarRenderer {
       vertexShader: CORONA_VERTEX_SHADER,
       fragmentShader: CORONA_FRAGMENT_SHADER,
       uniforms: {
-        uGlowColor: { value: new THREE.Color(0x6fd8ff) },
+        uGlowColor: { value: new THREE.Color(0x8fc8ff) },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,

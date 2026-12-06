@@ -1,0 +1,18 @@
+{
+  "webgl_canvas": {
+    "hasCanvas": true,
+    "width": 1560,
+    "height": 1080
+  },
+  "initial_state": {
+    "fps": 60.06587870572054,
+    "periodS": 1.3373021601895,
+    "phiRad": 4.915459715224738,
+    "intensity": 1.1136889089850115e-06
+  },
+  "rotation_advances": true,
+  "measured_fps": 60.03098373349658,
+  "msp716_freq_hz": 716.36,
+  "console_errors": [],
+  "page_errors": []
+}

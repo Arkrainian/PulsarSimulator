@@ -3,3 +3,11 @@ dist
 .vite
 *.log
 coverage
+video/raw/*.mp4
+video/final/*.mp4
+video/audio/*.wav
+video/audio/*.m4a
+video/audio/*.mp3
+video/audio/cues/
+recordings/**/*.png
+recordings/**/*.jpg

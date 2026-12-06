@@ -21,15 +21,27 @@ const MAX_BOUNDING_ANGLE_RAD = Math.PI / 2 - 0.02;
 
 const BEAM_VERTEX_SHADER = /* glsl */ `
   varying vec3 vLocalPos;
+  varying vec3 vNormalWorld;
+  varying vec3 vViewDir;
+  varying float vAxialT;
+
+  uniform float uHeight;
 
   void main() {
     vLocalPos = position;
+    vAxialT = clamp(position.y / uHeight, 0.0, 1.0);
+    vNormalWorld = normalize(mat3(modelMatrix) * normal);
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vViewDir = normalize(cameraPosition - worldPos.xyz);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
 const BEAM_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vLocalPos;
+  varying vec3 vNormalWorld;
+  varying vec3 vViewDir;
+  varying float vAxialT;
 
   uniform float uTime;
   uniform float uHeight;
@@ -40,11 +52,15 @@ const BEAM_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uColorOuter;
   uniform float uIntensity;
 
+  float hash1(float n) {
+    return fract(sin(n) * 43758.5453123);
+  }
+
   void main() {
     float y = max(vLocalPos.y, 1e-4);
     float radial = length(vLocalPos.xz);
     float theta = atan(radial, y);
-    float t = clamp(y / uHeight, 0.0, 1.0);
+    float azimuth = atan(vLocalPos.z, vLocalPos.x);
 
     float angularFalloff;
     if (uProfileType == 1) {
@@ -58,13 +74,32 @@ const BEAM_FRAGMENT_SHADER = /* glsl */ `
       angularFalloff = exp(-(theta * theta) / (2.0 * uRhoRad * uRhoRad));
     }
 
-    float axialFalloff = pow(1.0 - t, 0.4);
-    float wavefront = 0.85 + 0.15 * sin(t * 22.0 - uTime * 3.5);
+    // Nested narrower high-intensity core + broader translucent sheath.
+    float coreMask = exp(-(theta * theta) / (2.0 * (uRhoRad * 0.45) * (uRhoRad * 0.45)));
+    float sheathMask = angularFalloff;
 
-    float intensity = angularFalloff * axialFalloff * wavefront * uIntensity;
+    // Smooth view-angle edge softening: the cone sides always dissolve
+    // softly with zero hard geometric silhouette.
+    float edgeSoft = pow(abs(dot(normalize(vNormalWorld), normalize(vViewDir))), 1.6);
 
-    vec3 color = mix(uColorOuter, uColorCore, clamp(1.0 - theta / max(uRhoRad, 1e-3), 0.0, 1.0));
-    gl_FragColor = vec4(color, clamp(intensity, 0.0, 1.0));
+    // Smooth axial fade well before the geometry end -- zero hard end-cap.
+    float axialFade = smoothstep(0.0, 0.07, vAxialT) * pow(smoothstep(1.0, 0.12, vAxialT), 1.6);
+
+    float wavefront = 0.85 + 0.15 * sin(vAxialT * 22.0 - uTime * 3.5);
+
+    // Smooth continuous outward-streaming relativistic plasma filaments
+    // (no discrete floor() cells, avoiding blocky artifacts).
+    float stream1 = 0.5 + 0.5 * sin(azimuth * 5.0 + vAxialT * 10.0 - uTime * 3.0);
+    float stream2 = 0.5 + 0.5 * sin(azimuth * 9.0 - vAxialT * 14.0 + uTime * 4.2);
+    float filaments = pow(stream1 * stream2, 1.5) * 0.35;
+
+    float coreIntensity = coreMask * axialFade * wavefront * uIntensity * 2.1 * pow(edgeSoft, 0.55);
+    float sheathIntensity = sheathMask * axialFade * (wavefront * 0.72 + filaments) * uIntensity * edgeSoft;
+
+    vec3 color = mix(uColorOuter, uColorCore, clamp(coreMask * 1.15, 0.0, 1.0));
+    float intensity = clamp(coreIntensity + sheathIntensity, 0.0, 1.0);
+
+    gl_FragColor = vec4(color, intensity);
   }
 `;
 
@@ -75,10 +110,10 @@ interface WavelengthPalette {
 }
 
 const WAVELENGTH_PALETTES: Record<WavelengthMode, WavelengthPalette> = {
-  radio: { core: new THREE.Color(0x9fe8ff), outer: new THREE.Color(0x2f6fff), intensity: 0.85 },
-  xray: { core: new THREE.Color(0xffffff), outer: new THREE.Color(0xb27bff), intensity: 1.0 },
-  thermal: { core: new THREE.Color(0xffd9a0), outer: new THREE.Color(0xff8a5c), intensity: 0.35 },
-  composite: { core: new THREE.Color(0x9fe8ff), outer: new THREE.Color(0xb27bff), intensity: 0.75 },
+  radio: { core: new THREE.Color(0x38e8ff), outer: new THREE.Color(0x1d6eff), intensity: 0.85 },
+  xray: { core: new THREE.Color(0xe6d4ff), outer: new THREE.Color(0x8b5cf6), intensity: 1.0 },
+  thermal: { core: new THREE.Color(0xffdba0), outer: new THREE.Color(0x6f8fc9), intensity: 0.22 },
+  composite: { core: new THREE.Color(0x38e8ff), outer: new THREE.Color(0x8b5cf6), intensity: 0.75 },
 };
 
 export interface BeamRendererParams {

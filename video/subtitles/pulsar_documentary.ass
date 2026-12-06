@@ -1,0 +1,50 @@
+[Script Info]
+Title: Project PULSAR Scientific Documentary
+ScriptType: v4.00+
+PlayResX: 2560
+PlayResY: 1440
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Segoe UI,46,&H00F8FAFC,&H0000FFFF,&H000A0F1E,&H96060A14,0,0,0,0,100,100,0.4,0,3,18,0,2,180,180,92,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.70,0:00:07.90,Default,,0,0,0,,When a massive star collapses in a core-collapse\Nsupernova, gravity crushes its core to nuclear density.
+Dialogue: 0,0:00:08.25,0:00:14.80,Default,,0,0,0,,More than one point four solar masses is compressed\Ninto a sphere roughly twelve kilometers across.
+Dialogue: 0,0:00:15.15,0:00:23.29,Default,,0,0,0,,Welcome to PULSAR — an interactive, SI-grounded\Nscientific simulator of rapidly rotating neutron stars.
+Dialogue: 0,0:00:24.18,0:00:31.91,Default,,0,0,0,,At the stellar surface, mean densities exceed two point\Neight times ten to the seventeen kilograms per cubic meter.
+Dialogue: 0,0:00:32.26,0:00:39.51,Default,,0,0,0,,Thermal radiation from the cooling iron crust peaks in\Nsoft X-rays at temperatures near one million Kelvin.
+Dialogue: 0,0:00:39.86,0:00:47.42,Default,,0,0,0,,Focused currents heat two opposing magnetic polar\Ncaps, shown here in false-color X-ray visualization.
+Dialogue: 0,0:00:48.32,0:00:56.91,Default,,0,0,0,,As the progenitor core collapses by five orders of\Nmagnitude, conservation of angular momentum spins it to extreme speeds.
+Dialogue: 0,0:00:57.26,0:01:05.30,Default,,0,0,0,,Classical pulsars like PSR B1919 plus 21 rotate once\Nevery one point three four seconds.
+Dialogue: 0,0:01:05.65,0:01:17.94,Default,,0,0,0,,Recycled millisecond pulsars like PSR J1748 minus 2446ad spin at\Nseven hundred sixteen hertz — shown here in two-hundred-times slow motion.
+Dialogue: 0,0:01:18.83,0:01:26.34,Default,,0,0,0,,Neutron stars sustain immense surface magnetic fields,\Nfrom ten to the eight to over ten to the twelve Gauss.
+Dialogue: 0,0:01:26.70,0:01:35.58,Default,,0,0,0,,An ideal centered dipole approximates closed co-rotating shells inside\Nthe light cylinder, where co-rotation equals the speed of light.
+Dialogue: 0,0:01:35.92,0:01:44.11,Default,,0,0,0,,Field lines crossing the light cylinder remain open at\Nthe polar caps, channeling relativistic particles into deep space.
+Dialogue: 0,0:01:45.02,0:01:52.79,Default,,0,0,0,,Crucially, a pulsar's magnetic axis is tilted by an\Ninclination angle alpha relative to its spin axis.
+Dialogue: 0,0:01:53.14,0:02:00.70,Default,,0,0,0,,Because the magnetic field is anchored to the conducting\Nstar, the dipole co-rotates rigidly as the star spins.
+Dialogue: 0,0:02:01.05,0:02:07.65,Default,,0,0,0,,Increasing the magnetic inclination widens the cone\Nswept through space by both magnetic poles.
+Dialogue: 0,0:02:08.55,0:02:16.61,Default,,0,0,0,,Coherent nonthermal radio emission and high-energy radiation emerge\Nin two opposite beams aligned with the magnetic poles.
+Dialogue: 0,0:02:16.96,0:02:25.34,Default,,0,0,0,,These glowing cones are explicit false-color visualizations — real\Nradio waves and X-rays are invisible to human eyes.
+Dialogue: 0,0:02:25.69,0:02:33.44,Default,,0,0,0,,Switching beam geometry from Gaussian to core-cone\Nreveals how magnetospheric structure shapes the emitted radiation.
+Dialogue: 0,0:02:34.33,0:02:42.40,Default,,0,0,0,,A distant observer along line of sight inclination zeta\Ndetects radiation only when an emission beam sweeps past Earth.
+Dialogue: 0,0:02:42.75,0:02:50.26,Default,,0,0,0,,This geometric lighthouse effect produces strictly periodic\Npulses synchronized to the neutron star's rotation.
+Dialogue: 0,0:02:50.61,0:02:57.62,Default,,0,0,0,,Each sweep illuminates our virtual radio telescope in\Nexact phase with the calculated beam intensity.
+Dialogue: 0,0:02:58.52,0:03:08.40,Default,,0,0,0,,The real-time oscilloscope plots observed intensity versus time,\Nyielding pulse period, frequency, and half-maximum width W50.
+Dialogue: 0,0:03:08.76,0:03:17.47,Default,,0,0,0,,Folding the signal over one full rotational phase reveals\Nthe Crab Pulsar's characteristic main pulse and opposite-pole interpulse.
+Dialogue: 0,0:03:17.82,0:03:26.22,Default,,0,0,0,,Optional stochastic jitter approximates observed pulse-to-pulse\Nvariability without fabricating first-principles plasma physics.
+Dialogue: 0,0:03:27.12,0:03:36.26,Default,,0,0,0,,Adjusting rotation period, inclination angle, or beam half-opening\Nangle updates every equation and 3D geometry live.
+Dialogue: 0,0:03:36.61,0:03:44.12,Default,,0,0,0,,Notice how narrowing the emission cone sharpens the\Nobserved pulse duty cycle while preserving rotational frequency.
+Dialogue: 0,0:03:44.47,0:03:53.28,Default,,0,0,0,,Built-in stability checks immediately flag unphysical regimes,\Nincluding superluminal equators and Keplerian mass-shedding limits.
+Dialogue: 0,0:03:54.18,0:04:06.45,Default,,0,0,0,,For massive neutron stars like PSR J0740 plus 6620 at\Ntwo point zero eight solar masses, compactness approaches zero point five.
+Dialogue: 0,0:04:06.80,0:04:15.27,Default,,0,0,0,,Using the non-rotating Schwarzschild metric as a baseline,\NFlamm's paraboloid embeds the curved equatorial spatial slice.
+Dialogue: 0,0:04:15.62,0:04:24.67,Default,,0,0,0,,Fourth-order Runge-Kutta geodesics trace gravitational light bending, revealing more\Nthan half the stellar surface and redshifting thermal light.
+Dialogue: 0,0:04:25.57,0:04:34.47,Default,,0,0,0,,The Scientific Data panel displays live SI equations\Nwith seamless switching between SI, Astronomical, and CGS units.
+Dialogue: 0,0:04:34.82,0:04:45.12,Default,,0,0,0,,Six documented real pulsars include traceable citations, uncertainties,\Nand explicit tags separating measured values from assumed parameters.
+Dialogue: 0,0:04:45.47,0:04:54.95,Default,,0,0,0,,Independent reviews and ninety-two automated tests verify\Ndimensional consistency, dipole spin-down, and relativistic limiting cases.
+Dialogue: 0,0:04:55.85,0:05:05.62,Default,,0,0,0,,Combining rotation dynamics, dipole magnetospheres, lighthouse geometry, and\Ngeneral relativity reveals the physics of cosmic clocks.
+Dialogue: 0,0:05:05.97,0:05:13.79,Default,,0,0,0,,Every visualization in PULSAR distinguishes validated\Nphysical laws from documented scientific approximations.
+Dialogue: 0,0:05:14.14,0:05:19.93,Default,,0,0,0,,Project PULSAR — exploring the extreme astrophysics of\Nneutron stars.

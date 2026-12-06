@@ -24,9 +24,20 @@ export interface SimulationViewportProps {
   pulsar: Pulsar;
   visualOptions: VisualOptions;
   activePulsarName: string;
+  hudMode: "full" | "minimal" | "clean";
   onFrame?: (info: FrameInfo) => void;
   onSceneReady?: (scene: PulsarScene | null) => void;
 }
+
+/** Fixed annotation label set, matching PulsarScene.getAnnotationScreenPositions() order. */
+const ANNOTATION_LABELS = [
+  "Spin Axis",
+  "Magnetic Axis",
+  "Polar Cap",
+  "Observer",
+  "Light Cylinder",
+  "Schwarzschild Radius",
+] as const;
 
 /**
  * Hosts the Three.js PulsarScene in a responsive container, drives the
@@ -39,17 +50,20 @@ export function SimulationViewport({
   pulsar,
   visualOptions,
   activePulsarName,
+  hudMode,
   onFrame,
   onSceneReady,
 }: SimulationViewportProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<PulsarScene | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [annotations, setAnnotations] = useState<AnnotationScreenPosition[]>([]);
   const [telemetry, setTelemetry] = useState({ fps: 0, tSimS: 0, phiRad: 0 });
+  const annotationPillRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const visualOptionsRef = useRef(visualOptions);
   visualOptionsRef.current = visualOptions;
+  const hudModeRef = useRef(hudMode);
+  hudModeRef.current = hudMode;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -87,13 +101,27 @@ export function SimulationViewport({
       pulsar.step(dtRealS);
       scene?.update(dtRealS, pulsar, visualOptionsRef.current);
 
+      // Pixel-locked 60 FPS annotation pill placement, written directly to
+      // the DOM via refs -- zero React setState lag.
+      if (scene && hudModeRef.current !== "clean") {
+        if (visualOptionsRef.current.showAnnotations) {
+          const positions: AnnotationScreenPosition[] = scene.getAnnotationScreenPositions(pulsar);
+          for (const pos of positions) {
+            const el = annotationPillRefs.current[pos.label];
+            if (!el) continue;
+            el.style.transform = `translate3d(${pos.x - 4}px, ${pos.y - 4}px, 0)`;
+            el.style.display = pos.visible ? "flex" : "none";
+          }
+        } else {
+          for (const label of ANNOTATION_LABELS) {
+            const el = annotationPillRefs.current[label];
+            if (el) el.style.display = "none";
+          }
+        }
+      }
+
       frameCounter += 1;
       if (frameCounter % 3 === 0 && scene) {
-        if (visualOptionsRef.current.showAnnotations) {
-          setAnnotations(scene.getAnnotationScreenPositions(pulsar));
-        } else {
-          setAnnotations([]);
-        }
         const info: FrameInfo = {
           fps: scene.fps,
           phiRad: pulsar.phiRad,
@@ -129,30 +157,41 @@ export function SimulationViewport({
     );
   }
 
+  const hudClean = hudMode === "clean";
+
   return (
     <div className="simulation-viewport" ref={containerRef}>
-      <div className="viewport-badge-topleft">{WAVELENGTH_BADGE_TEXT[pulsar.wavelengthMode]}</div>
+      {!hudClean && (
+        <div className="viewport-badge-topleft">{WAVELENGTH_BADGE_TEXT[pulsar.wavelengthMode]}</div>
+      )}
 
-      <div className="viewport-chip-topright">
-        <span>FPS {telemetry.fps.toFixed(0)}</span>
-        <span>T {telemetry.tSimS.toFixed(3)}s</span>
-        <span>Phase {((telemetry.phiRad * 180) / Math.PI).toFixed(1)}°</span>
-        <span>×{pulsar.timeScale}</span>
-        <span>{activePulsarName}</span>
-        <span className={pulsar.relativityEnabled ? "chip-on" : "chip-off"}>
-          GR {pulsar.relativityEnabled ? "ON" : "OFF"}
-        </span>
-      </div>
+      {!hudClean && (
+        <div className="viewport-chip-topright">
+          <span>FPS {telemetry.fps.toFixed(0)}</span>
+          <span>T {telemetry.tSimS.toFixed(3)}s</span>
+          <span>Phase {((telemetry.phiRad * 180) / Math.PI).toFixed(1)}°</span>
+          <span>×{pulsar.timeScale}</span>
+          <span>{activePulsarName}</span>
+          <span className={pulsar.relativityEnabled ? "chip-on" : "chip-off"}>
+            GR {pulsar.relativityEnabled ? "ON" : "OFF"}
+          </span>
+        </div>
+      )}
 
-      {visualOptions.showAnnotations &&
-        annotations
-          .filter((a) => a.visible)
-          .map((a) => (
-            <div key={a.label} className="viewport-annotation" style={{ left: a.x, top: a.y }}>
-              <span className="viewport-annotation-dot" />
-              <span className="viewport-annotation-pill">{a.label}</span>
-            </div>
-          ))}
+      {!hudClean &&
+        ANNOTATION_LABELS.map((label) => (
+          <div
+            key={label}
+            ref={(el) => {
+              annotationPillRefs.current[label] = el;
+            }}
+            className="viewport-annotation"
+            style={{ left: 0, top: 0, display: "none" }}
+          >
+            <span className="viewport-annotation-dot" />
+            <span className="viewport-annotation-pill">{label}</span>
+          </div>
+        ))}
     </div>
   );
 }

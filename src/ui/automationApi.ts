@@ -49,6 +49,7 @@ export interface PulsarApi {
   setPhase(phiRad: number): void;
   setActiveTab(tab: DashboardTab): void;
   setHudMode(mode: HudMode): void;
+  setShowAnnotations(show: boolean): void;
   setPulseDockVisible(visible: boolean): void;
   setUnitSystem(unit: UnitSystem): void;
   flyCamera(pos: [number, number, number], target: [number, number, number], durationMs?: number): void;

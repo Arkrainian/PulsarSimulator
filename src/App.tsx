@@ -103,7 +103,18 @@ function App() {
   };
 
   const setCameraPreset = (preset: CameraPresetId) => {
-    setVisualOptions({ cameraPreset: preset });
+    if (preset === "relativity") {
+      setVisualOptions({ cameraPreset: preset, showSpacetimeGrid: true, showPhotonGeodesics: true });
+    } else {
+      setVisualOptions({ cameraPreset: preset });
+    }
+  };
+
+  const handleActiveTabChange = (tab: DashboardTab) => {
+    if (tab === "relativity") {
+      setVisualOptions({ showSpacetimeGrid: true, showPhotonGeodesics: true });
+    }
+    setActiveTab(tab);
   };
 
   const handleReset = () => {
@@ -134,8 +145,9 @@ function App() {
         pulsarRef.current.phiRad = phiRad;
         bump();
       },
-      setActiveTab: (tab) => setActiveTab(tab),
+      setActiveTab: (tab) => handleActiveTabChange(tab),
       setHudMode: (mode) => setHudMode(mode),
+      setShowAnnotations: (show) => setVisualOptions({ showAnnotations: show }),
       setPulseDockVisible: (visible) => setPulseDockVisible(visible),
       setUnitSystem: (unit) => setUnitSystem(unit),
       flyCamera: (pos, target, durationMs) => {
@@ -196,7 +208,7 @@ function App() {
       paused={paused}
       onParamsChange={bump}
       onVisualOptionsChange={setVisualOptions}
-      onActiveTabChange={setActiveTab}
+      onActiveTabChange={handleActiveTabChange}
       onHudModeChange={setHudMode}
       onPulseDockVisibleChange={setPulseDockVisible}
       onUnitSystemChange={setUnitSystem}

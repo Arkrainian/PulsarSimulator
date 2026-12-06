@@ -1,0 +1,7 @@
+{
+  "review_id": "phase2_scientific_spec",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "elapsed_seconds": 186.96,
+  "reasoning_chars": 13225,
+  "prompt_hash": "bce77d244be3"
+}

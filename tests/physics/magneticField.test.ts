@@ -79,6 +79,15 @@ describe("MagneticField dipole metrics", () => {
     expect(orthogonal.forceFreeSpinDownLuminosityW / vacRefL).toBeCloseTo(3.0, 6);
   });
 
+  it("polar cap radius is the exact cylindrical R*sin(theta_pc), not R*theta_pc", () => {
+    const m = computeMagneticFieldMetrics(baseParams);
+    const expected = baseParams.radiusM * Math.sin(m.polarCapHalfAngleRad);
+    expect(m.polarCapRadiusM).toBeCloseTo(expected, 10);
+    // sin(theta) < theta for theta > 0, so the exact radius must be smaller
+    // than the small-angle approximation it replaces.
+    expect(m.polarCapRadiusM).toBeLessThan(baseParams.radiusM * m.polarCapHalfAngleRad);
+  });
+
   it("dipole period derivative is positive and scales with P^3 * L_sd", () => {
     const m = computeMagneticFieldMetrics(baseParams);
     expect(m.dipolePeriodDerivative).toBeGreaterThan(0);

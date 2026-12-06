@@ -57,4 +57,48 @@ describe("Pulsar orchestrator", () => {
     expect(pulsar.timeSeries.length).toBeGreaterThan(10);
     expect(pulsar.phiRad).toBeCloseTo((0.25 * 2 * Math.PI) % (2 * Math.PI), 3);
   });
+
+  it("caps substeps per frame so a gigantic dt cannot freeze on step()", () => {
+    const pulsar = new Pulsar(baseParams);
+    const start = Date.now();
+    pulsar.step(1e9 * baseParams.periodS);
+    expect(Date.now() - start).toBeLessThan(2000);
+    expect(Number.isFinite(pulsar.phiRad)).toBe(true);
+  });
+
+  it("produces exact periodicity when stochasticEnabled is false", () => {
+    const pulsar = new Pulsar(baseParams);
+    pulsar.stochasticEnabled = false;
+    pulsar.step(baseParams.periodS);
+    const first = pulsar.timeSeries.map((s) => s.intensity);
+    pulsar.step(baseParams.periodS);
+    const second = pulsar.timeSeries.slice(-first.length).map((s) => s.intensity);
+    for (let i = 0; i < first.length; i++) {
+      expect(second[i] ?? NaN).toBeCloseTo(first[i] ?? NaN, 12);
+    }
+  });
+
+  it("produces pulse-to-pulse amplitude variance when stochasticEnabled is true", () => {
+    const pulsar = new Pulsar(baseParams);
+    pulsar.stochasticEnabled = true;
+    pulsar.stochasticNullProb = 0;
+    const peaks: number[] = [];
+    for (let rotation = 0; rotation < 20; rotation++) {
+      pulsar.step(baseParams.periodS);
+      const slice = pulsar.timeSeries.slice(-48);
+      peaks.push(slice.reduce((max, s) => Math.max(max, s.intensity), -Infinity));
+    }
+    const distinctPeaks = new Set(peaks.map((p) => p.toFixed(8)));
+    expect(distinctPeaks.size).toBeGreaterThan(1);
+  });
+
+  it("is deterministic: the same rotation index always yields the same stochastic factor", () => {
+    const a = new Pulsar(baseParams);
+    const b = new Pulsar(baseParams);
+    a.stochasticEnabled = true;
+    b.stochasticEnabled = true;
+    a.step(5 * baseParams.periodS);
+    b.step(5 * baseParams.periodS);
+    expect(a.timeSeries.map((s) => s.intensity)).toEqual(b.timeSeries.map((s) => s.intensity));
+  });
 });

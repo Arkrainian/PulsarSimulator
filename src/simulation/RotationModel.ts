@@ -55,12 +55,14 @@ export function computeRotationMetrics(
 
   const massSun = M / M_SUN;
   const radiusKm = R / 1000;
-  const keplerianFreqHaenselHz = 1080 * Math.sqrt(massSun) * (10000 / radiusKm) ** 1.5;
+  const keplerianFreqHaenselHz = 1080 * Math.sqrt(massSun) * (10 / radiusKm) ** 1.5;
 
   const rotationalKineticEnergyJ = 0.5 * I * angularVelocityRadS ** 2;
 
   const dimensionlessKerrSpin = (C * I * angularVelocityRadS) / (G * M ** 2);
-  const oblatenessEstimate = equatorialBeta ** 2;
+  // Morsink et al. (2007) order-of-magnitude oblateness estimate, including
+  // the compactness factor (R/r_s) via the GM in the denominator.
+  const oblatenessEstimate = (0.65 * (angularVelocityRadS ** 2 * R ** 3)) / (G * M);
 
   return {
     periodS: P,

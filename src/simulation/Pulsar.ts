@@ -33,6 +33,20 @@ export interface PulsarDerivedSnapshot {
 }
 
 const TIME_SERIES_CAPACITY = 4096;
+const MAX_SUBSTEPS_PER_FRAME = 512;
+
+/**
+ * Deterministic single-shot hash PRNG (mulberry32-style mix) mapping an
+ * integer seed to a value in [0, 1). Used so a given rotation index always
+ * produces the same stochastic amplitude factor, regardless of frame rate
+ * or how step() happens to be chunked.
+ */
+function seededRandom(seed: number): number {
+  let t = (seed + 0x6d2b79f5) | 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
 
 /**
  * Unified, headless simulation orchestrator. Holds the physical input
@@ -49,6 +63,8 @@ export class Pulsar {
   timeScale = 1;
   paused = false;
   stochasticEnabled = false;
+  stochasticJitter = 0.25;
+  stochasticNullProb = 0.05;
   relativityEnabled = true;
   wavelengthMode: WavelengthMode = "radio";
 
@@ -107,6 +123,20 @@ export class Pulsar {
   }
 
   /**
+   * Deterministic per-rotation stochastic amplitude factor: a seeded draw
+   * keyed only by the integer rotation index, so a given rotation always
+   * gets the same factor (and disabling stochasticity yields an exact 1.0
+   * for bit-identical periodicity).
+   */
+  private stochasticFactorForRotation(rotationIndex: number): number {
+    if (!this.stochasticEnabled) return 1;
+    const nullDraw = seededRandom(rotationIndex * 2 + 1);
+    if (nullDraw < this.stochasticNullProb) return 0;
+    const jitterDraw = seededRandom(rotationIndex * 2 + 2);
+    return Math.max(0, 1 + this.stochasticJitter * (2 * jitterDraw - 1));
+  }
+
+  /**
    * Advances the simulation by `dtRealS` wall-clock seconds, applying
    * `timeScale`. Internally sub-steps so that no single integration step
    * advances phase by more than a small fraction of a full rotation,
@@ -118,15 +148,20 @@ export class Pulsar {
 
     const dtSim = dtRealS * this.timeScale;
     const omega = this.rotation.angularVelocityRadS;
-    const maxSubstepS = this.params.periodS / 10;
-    const steps = Math.max(1, Math.ceil(Math.abs(dtSim) / maxSubstepS));
+    const maxSubstepS = this.params.periodS / 48;
+    const steps = Math.min(
+      MAX_SUBSTEPS_PER_FRAME,
+      Math.max(1, Math.ceil(Math.abs(dtSim) / maxSubstepS)),
+    );
     const subDt = dtSim / steps;
 
     for (let i = 0; i < steps; i++) {
       this.phiRad = (((this.phiRad + omega * subDt) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
       this.tSimS += subDt;
 
-      const intensity = this.intensityAtPhase(this.phiRad);
+      const rotationIndex = Math.floor(this.tSimS / this.params.periodS);
+      const stochasticFactor = this.stochasticFactorForRotation(rotationIndex);
+      const intensity = this.intensityAtPhase(this.phiRad) * stochasticFactor;
       this.timeSeries.push({ tS: this.tSimS, intensity });
       if (this.timeSeries.length > TIME_SERIES_CAPACITY) {
         this.timeSeries.shift();

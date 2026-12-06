@@ -129,35 +129,54 @@ export function integrateSchwarzschildNullGeodesicSurface(
   const points: Point2D[] = [{ x: radiusM, y: 0 }];
 
   let escaped = false;
+  let psiInfRad = phi;
+  let resolved = false;
   for (let i = 0; i < maxSteps; i++) {
+    const uPrev = state[0];
+    const phiPrev = phi;
     state = rk4Step(state, stepPhi, Mg);
     phi += stepPhi;
     const [u] = state;
 
-    if (!Number.isFinite(u) || u <= uEscape) {
-      escaped = true;
-      break;
-    }
     if (u >= uCapture) {
       escaped = false;
+      psiInfRad = phi;
+      resolved = true;
       break;
     }
 
-    const r = 1 / u;
-    points.push({ x: r * Math.cos(phi), y: r * Math.sin(phi) });
-
-    // Photon sphere capture guard: if it circles indefinitely without
-    // escaping or plunging, bail out as captured rather than looping forever.
-    if (phi > 100 * Math.PI) {
-      escaped = false;
+    // Exact asymptotic infinity is u -> 0, not a finite-distance escape
+    // radius; interpolate to the precise crossing to avoid truncation bias.
+    if (!Number.isFinite(u) || u <= 0) {
+      const frac = Number.isFinite(u) ? uPrev / (uPrev - u) : 1;
+      psiInfRad = phiPrev + frac * (phi - phiPrev);
+      escaped = true;
+      resolved = true;
       break;
     }
+
+    // Only record points within the visual display radius; integration
+    // continues past maxR until the true u -> 0 asymptote is reached.
+    if (u >= uEscape) {
+      const r = 1 / u;
+      points.push({ x: r * Math.cos(phi), y: r * Math.sin(phi) });
+    }
+
+    psiInfRad = phi;
+  }
+
+  // If maxSteps was exhausted without ever reaching a clean escape (u <= 0)
+  // or capture (u >= uCapture), the orbit is winding indefinitely near the
+  // photon sphere: treat it as captured rather than silently mislabeling an
+  // indeterminate orbit as a clean escape with a truncated psiInfRad.
+  if (!resolved) {
+    escaped = false;
   }
 
   return {
     points,
-    psiInfRad: phi,
-    deflectionAngleRad: phi - thetaEmitRad,
+    psiInfRad,
+    deflectionAngleRad: psiInfRad - thetaEmitRad,
     escaped,
   };
 }
@@ -184,7 +203,11 @@ export function integrateSchwarzschildFlybyRay(
 
   const u0 = 1 / startR;
   const phi0 = Math.asin(Math.min(1, b / startR));
-  let state: GeodesicState = [Math.sin(phi0) / b, Math.cos(phi0) / b];
+  // Exact Schwarzschild first integral (1/b)^2 = (du/dphi)^2 + u^2(1 - r_s*u)
+  // for the initial derivative, rather than the flat-space approximation.
+  // On the incoming leg r is decreasing so u is increasing: du/dphi > 0.
+  const du0 = Math.sqrt(Math.max(0, 1 / (b * b) - u0 * u0 * (1 - rSchwarzschildM * u0)));
+  let state: GeodesicState = [u0, du0];
   let phi = phi0;
 
   const points: Point2D[] = [];

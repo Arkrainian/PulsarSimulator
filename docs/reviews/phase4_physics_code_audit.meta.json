@@ -1,0 +1,7 @@
+{
+  "review_id": "phase4_physics_code_audit",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "elapsed_seconds": 359.23,
+  "reasoning_chars": 39294,
+  "prompt_hash": "12d5949296e1"
+}

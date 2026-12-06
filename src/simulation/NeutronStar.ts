@@ -89,6 +89,9 @@ export function computeNeutronStarMetrics(params: NeutronStarParams): NeutronSta
 
   const momentOfInertiaRigid = 0.4 * M * R ** 2;
   const beta = dimensionlessGMoverRc2;
+  // Lattimer & Schutz (2005, ApJ 629, 979) universal fit for the moment of
+  // inertia of a slowly rotating neutron star in terms of compactness
+  // beta = GM/(Rc^2); accurate to within ~3-5% across realistic EOS choices.
   const momentOfInertiaGR = 0.237 * M * R ** 2 * (1 + 2.84 * beta + 18.9 * beta ** 4);
 
   const thermalLuminosityLocalW = 4 * Math.PI * R ** 2 * SIGMA_SB * T ** 4;

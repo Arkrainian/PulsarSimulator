@@ -67,7 +67,9 @@ export function computeMagneticFieldMetrics(params: MagneticFieldParams): Magnet
   const dipoleMomentAm2 = ((4 * Math.PI) / MU_0) * Beq * R ** 3;
 
   const polarCapHalfAngleRad = Math.asin(Math.sqrt(Math.min(1, R / R_LC)));
-  const polarCapRadiusM = R * polarCapHalfAngleRad;
+  // Exact cylindrical polar-cap radius R*sin(theta_pc) = R*sqrt(R/R_LC),
+  // not the small-angle approximation R*theta_pc.
+  const polarCapRadiusM = R * Math.sin(polarCapHalfAngleRad);
 
   const vacuumSpinDownLuminosityW =
     ((8 * Math.PI) / (3 * MU_0 * C ** 3)) * Beq ** 2 * R ** 6 * omega ** 4 * Math.sin(alpha) ** 2;

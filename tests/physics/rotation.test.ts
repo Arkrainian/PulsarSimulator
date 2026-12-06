@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { C, M_SUN } from "../../src/utils/constants";
+import { C, G, M_SUN } from "../../src/utils/constants";
 import { computeNeutronStarMetrics } from "../../src/simulation/NeutronStar";
 import { computeRotationMetrics, validateRotation } from "../../src/simulation/RotationModel";
 
@@ -28,7 +28,29 @@ describe("RotationModel", () => {
     const r = computeRotationMetrics({ periodS: 0.01 }, star);
     const massSun = star.massKg / M_SUN;
     const radiusKm = star.radiusM / 1000;
-    expect(r.keplerianFreqHaenselHz).toBeCloseTo(1080 * Math.sqrt(massSun) * (10000 / radiusKm) ** 1.5, 6);
+    expect(r.keplerianFreqHaenselHz).toBeCloseTo(1080 * Math.sqrt(massSun) * (10 / radiusKm) ** 1.5, 6);
+  });
+
+  it("Haensel f_K regression: 1.4 M_sun/10 km -> ~1278 Hz, 1.4 M_sun/12 km -> ~972 Hz", () => {
+    const star10 = computeNeutronStarMetrics({ massKg: 1.4 * M_SUN, radiusM: 10000, surfaceTempK: 1e6 });
+    const star12 = computeNeutronStarMetrics({ massKg: 1.4 * M_SUN, radiusM: 12000, surfaceTempK: 1e6 });
+    const r10 = computeRotationMetrics({ periodS: 0.01 }, star10);
+    const r12 = computeRotationMetrics({ periodS: 0.01 }, star12);
+    expect(r10.keplerianFreqHaenselHz).toBeCloseTo(1278, 0);
+    expect(r12.keplerianFreqHaenselHz).toBeCloseTo(972, 0);
+  });
+
+  it("PSR J1748-2446ad (716 Hz) is below the Haensel breakup limit (~972 Hz for 1.4 M_sun/12 km)", () => {
+    const r = computeRotationMetrics({ periodS: 1 / 716.355 }, star);
+    expect(r.keplerianFreqHaenselHz).toBeCloseTo(972, 0);
+    expect(716.355).toBeLessThan(r.keplerianFreqHaenselHz);
+  });
+
+  it("a 1500 Hz star (1.4 M_sun, 12 km) triggers EXCEEDS_KEPLERIAN_BREAKUP", () => {
+    const r = computeRotationMetrics({ periodS: 1 / 1500 }, star);
+    expect(r.frequencyHz).toBeGreaterThan(r.keplerianFreqHaenselHz);
+    const messages = validateRotation(r);
+    expect(messages.some((m) => m.code === "EXCEEDS_KEPLERIAN_BREAKUP")).toBe(true);
   });
 
   it("PSR J1748-2446ad (716.355 Hz) is stable: well below the Haensel breakup frequency", () => {
@@ -59,6 +81,9 @@ describe("RotationModel", () => {
   it("dimensionless Kerr spin and oblateness are finite, non-negative disclosure metrics", () => {
     const r = computeRotationMetrics({ periodS: 0.1 }, star);
     expect(r.dimensionlessKerrSpin).toBeGreaterThan(0);
-    expect(r.oblatenessEstimate).toBeCloseTo(r.equatorialBeta ** 2, 12);
+    const omega = r.angularVelocityRadS;
+    const expected = (0.65 * (omega ** 2 * star.radiusM ** 3)) / (G * star.massKg);
+    expect(r.oblatenessEstimate).toBeCloseTo(expected, 12);
+    expect(r.oblatenessEstimate).toBeGreaterThan(0);
   });
 });

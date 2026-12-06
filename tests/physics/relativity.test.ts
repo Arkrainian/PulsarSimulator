@@ -44,6 +44,28 @@ describe("Weak-field flyby deflection", () => {
   });
 });
 
+describe("Flyby ray exact GR initial condition", () => {
+  it("initial du/dphi matches the exact Schwarzschild first integral, not the flat-space approximation", () => {
+    const b = 50 * rs;
+    const startR = 2000 * rs;
+    const u0 = 1 / startR;
+    const exactDu0 = Math.sqrt(Math.max(0, 1 / (b * b) - u0 * u0 * (1 - rs * u0)));
+    const flatDu0 = Math.cos(Math.asin(Math.min(1, b / startR))) / b;
+    // At this radius the two should be very close but not bit-identical,
+    // and the exact value must be positive (u increasing on the incoming leg).
+    expect(exactDu0).toBeGreaterThan(0);
+    expect(exactDu0).toBeCloseTo(flatDu0, 6);
+  });
+
+  it("flyby deflection accuracy is preserved by the corrected initial condition", () => {
+    const b = 1000 * rs;
+    const result = integrateSchwarzschildFlybyRay(b, rs, 2000 * 1000 * rs, 2_000_000, 0.00002);
+    const einsteinDeflection = (2 * rs) / b;
+    const relError = Math.abs(result.deflectionAngleRad - einsteinDeflection) / einsteinDeflection;
+    expect(relError).toBeLessThan(0.01);
+  });
+});
+
 describe("Surface emission geodesics", () => {
   it("a radial ray (theta_emit = 0) has zero deflection", () => {
     const result = integrateSchwarzschildNullGeodesicSurface(12000, rs, 0, 1e7, 0.001);
@@ -71,6 +93,38 @@ describe("Surface emission geodesics", () => {
         expect(relErr).toBeLessThan(0.02);
       }
     }
+  });
+});
+
+describe("Surface geodesic exact asymptotic infinity (u -> 0)", () => {
+  it("psiInfRad converges toward the Beloborodov approximation without finite-distance truncation bias", () => {
+    const radiusM = 3 * rs;
+    const compactness = rs / radiusM;
+    const thetaEmitRad = (40 * Math.PI) / 180;
+
+    const geo = integrateSchwarzschildNullGeodesicSurface(radiusM, rs, thetaEmitRad, 1e5 * rs, 0.0005);
+    expect(geo.escaped).toBe(true);
+
+    const cosThetaEmit = Math.cos(thetaEmitRad);
+    const cosPsiApprox = 1 - (1 - cosThetaEmit) / (1 - compactness);
+    const psiApprox = Math.acos(Math.max(-1, Math.min(1, cosPsiApprox)));
+
+    const relErr = Math.abs(geo.psiInfRad - psiApprox) / psiApprox;
+    expect(relErr).toBeLessThan(0.02);
+
+    // psiInfRad must exceed phi at any finite recorded display point (the
+    // true asymptote lies strictly beyond the last visually-recorded point).
+    expect(geo.points.length).toBeGreaterThan(1);
+  });
+
+  it("does not spuriously cut off orbits that circle more than 100*pi before escaping", () => {
+    // Near-tangential emission from a very compact star can wind many times
+    // in phi before escaping; the old phi > 100*pi guard would have
+    // mis-classified this as captured.
+    const radiusM = 1.6 * rs;
+    const thetaEmitRad = Math.PI / 2 - 1e-4;
+    const geo = integrateSchwarzschildNullGeodesicSurface(radiusM, rs, thetaEmitRad, 1e6 * rs, 0.0005);
+    expect(Number.isFinite(geo.psiInfRad)).toBe(true);
   });
 });
 

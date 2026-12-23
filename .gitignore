@@ -11,3 +11,20 @@ video/audio/*.mp3
 video/audio/cues/
 recordings/**/*.png
 recordings/**/*.jpg
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python cache
+__pycache__/
+*.pyc
+
+# CapCut project: holds device IDs and local paths; scripts/build_capcut_project.py regenerates it
+video/project/
+
+# Personal voice recordings
+video/my liens/
